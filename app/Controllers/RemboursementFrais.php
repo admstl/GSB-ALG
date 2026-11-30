@@ -10,6 +10,7 @@ class RemboursementFrais extends BaseController
     private ?string $annee_mois;
     private ?string$id_visiteur;
     private ?string$id_fiche;
+    private ?string$id_etat;
     protected Gsb_lib $gsb_lib;
     protected GsbModel $gsb_model;
 
@@ -65,19 +66,19 @@ class RemboursementFrais extends BaseController
         echo view('structures/contenu_entete', $data);
 
         // Récupération des couples annee/mois disponibles
-        $les_fichesfrais = $this->gsb_model->get_fichesfrais($this->id_visiteur);
+        $les_fichesfrais = $this->gsb_model->get_fichesfrais($this->id_etat);
         if (count($les_fichesfrais) == 0) {
             return redirect()->back()->withInput()->with('erreurs', "Aucune fiche de frais n'a été saisie pour ce visiteur");
         } else {
-            if (!isset($this->annee_mois)) {
-                $this->annee_mois = $les_fichesfrais[0]['anneemois'];
+            if (!isset($this->id_etat)) {
+                $this->id_etat = $les_fichesfrais[0]['idetat'];
             }
 
             // Liste déroulante
             $options = [];
-            foreach ($les_fichesfrais as $une_anneemois) {
-                $libelle = $this->gsb_lib->get_nom_mois($une_anneemois['mois']) . " " . $une_anneemois['annee'];
-                $options[$une_anneemois['anneemois']] = $libelle;
+            foreach ($les_fichesfrais as $une_fichefrais) {
+                $libelle = $this->gsb_lib->get_nom_mois($une_fichefrais['etat']);
+                $options[$une_fichefrais['idetat']] = $libelle;
             }
             $data['lst_contenu'] = $options;
             echo view('structures/souscontenu_entete', $data);
@@ -87,9 +88,9 @@ class RemboursementFrais extends BaseController
             // Fiche sélectionnée
             $num_annee = $this->gsb_lib->get_annee_from_anneemois($this->annee_mois);
             $num_mois = $this->gsb_lib->get_mois_from_anneemois($this->annee_mois);
-            $date_titre = $this->gsb_lib->get_nom_mois($num_mois) . " " . $num_annee;
+            $idetat = $this->gsb_model->get_fichesfrais("VA");
 
-            $data['sc_titre'] = 'Fiche de frais du mois de ' . $date_titre . ' :';
+            $data['sc_titre'] = 'Fiche de frais de ' . $idetat . ' :';
 
             echo view('structures/souscontenu_entete', $data);
 
