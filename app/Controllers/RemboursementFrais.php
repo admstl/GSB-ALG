@@ -125,7 +125,7 @@ class RemboursementFrais extends BaseController
             echo view('structures/souscontenu_pied');
 
             // Bouton validation
-            echo view('');
+            echo view('bouton_valide');
 
             // Pied de page
             echo view('structures/page_pied');
