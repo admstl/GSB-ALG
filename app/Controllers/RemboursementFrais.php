@@ -61,7 +61,7 @@ class RemboursementFrais extends BaseController
         echo view('structures/messages');
         echo view('sommaire');
 
-        $data['titre'] = "Mes fiches de frais";
+        $data['titre'] = "Suivi de fiches frais";
         echo view('structures/contenu_entete', $data);
 
         // Récupération des couples annee/mois disponibles
@@ -80,11 +80,6 @@ class RemboursementFrais extends BaseController
                 $options[$une_anneemois['anneemois']] = $libelle;
             }
             $data['lst_contenu'] = $options;
-            $data['lst_select'] = $this->annee_mois;
-            $data['lst_action'] = 'etatfrais/mois';
-            $data['lst_id'] = 'lstMois';
-            $data['lst_label'] = 'Mois';
-            $data['sc_titre'] = 'Mois à sélectionner :';
             echo view('structures/souscontenu_entete', $data);
             echo view('liste_deroulante', $data);
             echo view('structures/souscontenu_pied');
