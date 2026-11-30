@@ -1,7 +1,7 @@
 <?php
 $session = session();
-$menusVisiteur = getMenusVisiteur();
-$menusComptable = getMenusComptable();
+$idRole = $session->get('role');
+$menus = getMenus($idRole);
 ?>
 
 <div id="menuGauche">
@@ -20,23 +20,13 @@ $menusComptable = getMenusComptable();
         </ul>
     </div>
 
-    <?php if ($session->get('libelleRole') === "Visiteur"): ?>
-        <ul id="menuPrincipal" class="menuList">
-            <?php foreach ($menusVisiteur as $item): ?>
-                <li>
-                    <?= anchor($item[0], $item[1], $item[2]) ?>
-                </li>
-            <?php endforeach; ?>
-        </ul>
-    <?php endif;?>
-    <?php if ($session->get('libelleRole') === "Comptable"): ?>
-        <ul id="menuPrincipal" class="menuList">
-            <?php foreach ($menusComptable as $item): ?>
-                <li>
-                    <?= anchor($item[0], $item[1], $item[2]) ?>
-                </li>
-            <?php endforeach; ?>
-        </ul>
-    <?php endif; ?>
+
+    <ul id="menuPrincipal" class="menuList">
+        <?php foreach ($menus as $item): ?>
+            <li>
+                <?= anchor($item[0], $item[1], $item[2]) ?>
+            </li>
+        <?php endforeach; ?>
+    </ul>
 
 </div>
