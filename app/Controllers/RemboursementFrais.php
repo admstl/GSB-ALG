@@ -20,7 +20,7 @@ class RemboursementFrais extends BaseController
         $this->gsb_lib = new Gsb_lib();
         $this->gsb_model = new GsbModel();
 
-        $this->id_visiteur = session()->get('idutilisateur');
+        // $this->id_visiteur = session()->get('idutilisateur');
     }
 
     /** Méthode par défaut */
@@ -31,17 +31,28 @@ class RemboursementFrais extends BaseController
             return redirect()->to('/');
         }
 
-        $this->annee_mois = null;
-        $this->id_fiche = null;
-        return $this->commun();
+        // $this->annee_mois = null;
+        // $this->id_fiche = null;
+
+        $fiches_validees = $this->GsbModel->get_fichefrais('VA');
+
+        return $this->commun($fiches_validees);
     }
 
     /** Sélection d’un mois depuis la liste déroulante */
-    public function selectionner_mois()
+    // public function selectionner_mois()
+    // {
+    //     $this->annee_mois = $this->request->getPost('lstMois');
+    //     return $this->commun();
+    // }
+
+    /** Sélection d’une fiche frais depuis la liste déroulante */
+    public function selectionner_fichesfrais()
     {
-        $this->annee_mois = $this->request->getPost('lstMois');
+        $this->id_fiche = $this->request->getPost('lstMois');
         return $this->commun();
     }
+    
 
     /** Traitement commun pour affichage de la page */
     private function commun()
@@ -112,6 +123,9 @@ class RemboursementFrais extends BaseController
             echo view('fraishorsforfait_table', $data);
 
             echo view('structures/souscontenu_pied');
+
+            // Bouton validation
+            echo view('');
 
             // Pied de page
             echo view('structures/page_pied');
