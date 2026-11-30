@@ -19,3 +19,5 @@ $routes->get('gererfrais/supp_fraishorsforfait/(:num)', 'GererFrais::supprimer_f
 
 $routes->get('etatfrais', 'EtatFrais::index');
 $routes->post('etatfrais/mois', 'EtatFrais::selectionner_mois');
+
+$routes->get('remboursementfrais', 'RemboursementFrais::index');
