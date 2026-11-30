@@ -34,9 +34,9 @@ class RemboursementFrais extends BaseController
         // $this->annee_mois = null;
         // $this->id_fiche = null;
 
-        $fiches_validees = $this->GsbModel->get_fichefrais('VA');
+        $fiches_validees = $this->gsb_model->get_fichefrais('VA');
 
-        return $this->commun($fiches_validees);
+        return $this->commun();
     }
 
     /** Sélection d’un mois depuis la liste déroulante */
@@ -65,17 +65,17 @@ class RemboursementFrais extends BaseController
         echo view('structures/contenu_entete', $data);
 
         // Récupération des couples annee/mois disponibles
-        $les_anneemois = $this->gsb_model->get_les_mois_disponibles($this->id_visiteur);
-        if (count($les_anneemois) == 0) {
+        $les_fichesfrais = $this->gsb_model->get_fichesfrais($this->id_visiteur);
+        if (count($les_fichesfrais) == 0) {
             return redirect()->back()->withInput()->with('erreurs', "Aucune fiche de frais n'a été saisie pour ce visiteur");
         } else {
             if (!isset($this->annee_mois)) {
-                $this->annee_mois = $les_anneemois[0]['anneemois'];
+                $this->annee_mois = $les_fichesfrais[0]['anneemois'];
             }
 
             // Liste déroulante
             $options = [];
-            foreach ($les_anneemois as $une_anneemois) {
+            foreach ($les_fichesfrais as $une_anneemois) {
                 $libelle = $this->gsb_lib->get_nom_mois($une_anneemois['mois']) . " " . $une_anneemois['annee'];
                 $options[$une_anneemois['anneemois']] = $libelle;
             }
