@@ -1,6 +1,7 @@
-<?php 
+<?php
 $session = session();
-$menus = getMenus();
+$menusVisiteur = getMenusVisiteur();
+$menusComptable = getMenusComptable();
 ?>
 
 <div id="menuGauche">
@@ -10,20 +11,32 @@ $menus = getMenus();
         </div>
         <div id="infos">
             <h2><?= esc($session->get('prenom') . ' ' . $session->get('nom')) ?></h2>
-            <h3><?= esc($session->get('libelleRole')) ?></h3>  
+            <h3><?= esc($session->get('libelleRole')) ?></h3>
         </div>
         <ul class="menuList">
             <li>
                 <?= anchor('connexion/deconnexion', 'Déconnexion', ['title' => 'Se déconnecter']) ?>
             </li>
-        </ul> 
-    </div>  
+        </ul>
+    </div>
 
-    <ul id="menuPrincipal" class="menuList">
-        <?php foreach ($menus as $item): ?>
-            <li>
-                <?= anchor($item[0], $item[1], $item[2]) ?>
-            </li>
-        <?php endforeach; ?>
-    </ul>
+    <?php if ($session->get('libelleRole') === "Visiteur"): ?>
+        <ul id="menuPrincipal" class="menuList">
+            <?php foreach ($menusVisiteur as $item): ?>
+                <li>
+                    <?= anchor($item[0], $item[1], $item[2]) ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif;?>
+    <?php if ($session->get('libelleRole') === "Comptable"): ?>
+        <ul id="menuPrincipal" class="menuList">
+            <?php foreach ($menusComptable as $item): ?>
+                <li>
+                    <?= anchor($item[0], $item[1], $item[2]) ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+
 </div>
