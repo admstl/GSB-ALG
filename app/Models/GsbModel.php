@@ -11,7 +11,7 @@ class GsbModel extends Model
     public function get_infos_utilisateur($login, $mdp)
     {
         return $this->db->table('utilisateur')
-            ->select('idutilisateur, nom, prenom, login, utilisateur.idrole, libelle')
+            ->select('idutilisateur, nom, prenom, dateMdpModif, login, utilisateur.idrole, libelle')
             ->join('role', 'utilisateur.idrole = role.idrole')
             ->where('login', $login)
             ->where('mdp', $mdp)
@@ -220,5 +220,14 @@ class GsbModel extends Model
             ->orderBy('utilisateur.nom', 'ASC')
             ->get()
             ->getResultArray();
+    }
+
+    /** Modification du mdp et mis a jour de la date */
+    public function modifier_mdp($nouveau_mdp)
+    {
+        $this->db->table('utilisateur')->update([
+            'mdp' => $nouveau_mdp, 
+            'dateMdpModif' => date('Y-m-d'
+        )]);
     }
 }
