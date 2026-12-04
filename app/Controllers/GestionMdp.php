@@ -22,6 +22,7 @@ class GestionMdp extends BaseController
             echo view('structures/page_entete');
             echo view('structures/messages');
             echo view('sommaire');
+            echo view('gestion_mdp');
             echo view('structures/page_pied');
      
     }
