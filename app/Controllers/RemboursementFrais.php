@@ -7,10 +7,7 @@ use App\Libraries\Gsb_lib;
 
 class RemboursementFrais extends BaseController
 {
-    private ?string $annee_mois;
-    private ?string$id_visiteur;
-    private ?string$id_fiche;
-    private ?string$id_etat;
+    private ?string $id_fiche = null;
     protected Gsb_lib $gsb_lib;
     protected GsbModel $gsb_model;
 
@@ -20,8 +17,6 @@ class RemboursementFrais extends BaseController
 
         $this->gsb_lib = new Gsb_lib();
         $this->gsb_model = new GsbModel();
-
-        // $this->id_visiteur = session()->get('idutilisateur');
     }
 
     /** Méthode par défaut */
@@ -32,99 +27,119 @@ class RemboursementFrais extends BaseController
             return redirect()->to('/');
         }
 
-        // $this->annee_mois = null;
-        // $this->id_fiche = null;
-
-        $fiches_validees = $this->gsb_model->get_fichefrais('VA');
-
+        $this->id_fiche = null;
         return $this->commun();
     }
 
-    /** Sélection d’un mois depuis la liste déroulante */
-    // public function selectionner_mois()
-    // {
-    //     $this->annee_mois = $this->request->getPost('lstMois');
-    //     return $this->commun();
-    // }
-
-    /** Sélection d’une fiche frais depuis la liste déroulante */
+    /** Sélection d’une fiche de frais depuis la liste déroulante */
     public function selectionner_fichesfrais()
     {
-        $this->id_fiche = $this->request->getPost('lstMois');
+        if (!session()->get('isLoggedIn')) {
+            return redirect()->to('/');
+        }
+
+        $this->id_fiche = $this->request->getPost('lstFiches');
         return $this->commun();
     }
-    
+
+    /** Passe la fiche de l'état 'VA' (Validée) à 'RB' (Remboursée) */
+    public function rembourser()
+    {
+        if (!session()->get('isLoggedIn')) {
+            return redirect()->to('/');
+        }
+
+        $idFiche = $this->request->getPost('idFiche');
+        if (!empty($idFiche)) {
+            $this->gsb_model->maj_etat_fiche_frais($idFiche, 'RB');
+            return redirect()->to('remboursementfrais')->with('infos', "La fiche de frais a bien été mise en paiement (remboursée).");
+        }
+
+        return redirect()->to('remboursementfrais');
+    }
 
     /** Traitement commun pour affichage de la page */
     private function commun()
     {
+        // Récupération des fiches validées ('VA')
+        $les_fichesfrais = $this->gsb_model->get_fichesfrais('VA');
+
+        if (count($les_fichesfrais) == 0) {
+            return redirect()->to('sommaire')->with('erreurs', "Aucune fiche de frais validée n'est en attente de remboursement.");
+        }
+
         echo view('structures/page_entete');
         echo view('structures/messages');
         echo view('sommaire');
 
-        $data['titre'] = "Suivi de fiches frais";
+        $data['titre'] = "Suivi du remboursement des fiches de frais";
         echo view('structures/contenu_entete', $data);
 
-        // Récupération des couples annee/mois disponibles
-        $les_fichesfrais = $this->gsb_model->get_fichesfrais($this->id_etat);
-        if (count($les_fichesfrais) == 0) {
-            return redirect()->back()->withInput()->with('erreurs', "Aucune fiche de frais n'a été saisie pour ce visiteur");
-        } else {
-            if (!isset($this->id_etat)) {
-                $this->id_etat = $les_fichesfrais[0]['idetat'];
-            }
-
-            // Liste déroulante
-            $options = [];
-            foreach ($les_fichesfrais as $une_fichefrais) {
-                $libelle = $this->gsb_lib->get_nom_mois($une_fichefrais['etat']);
-                $options[$une_fichefrais['idetat']] = $libelle;
-            }
-            $data['lst_contenu'] = $options;
-            echo view('structures/souscontenu_entete', $data);
-            echo view('liste_deroulante', $data);
-            echo view('structures/souscontenu_pied');
-
-            // Fiche sélectionnée
-            $num_annee = $this->gsb_lib->get_annee_from_anneemois($this->annee_mois);
-            $num_mois = $this->gsb_lib->get_mois_from_anneemois($this->annee_mois);
-            $idetat = $this->gsb_model->get_fichesfrais("VA");
-
-            $data['sc_titre'] = 'Fiche de frais de ' . $idetat . ' :';
-
-            echo view('structures/souscontenu_entete', $data);
-
-            // Zone état
-            $fiche = $this->gsb_model->get_id_ficheFrais($this->id_visiteur, $num_annee, $num_mois);
-            $this->id_fiche = $fiche['idFiche'];
-            $detailFiche = $this->gsb_model->get_les_infos_ficheFrais($this->id_fiche);
-            $detailFiche['dateModifFr'] = $this->gsb_lib->date_vers_francais($detailFiche['dateModif']);
-            $detailFiche['montantFormate'] = $this->gsb_lib->format_montant($detailFiche['montantValide']);
-            $data['fiche'] = $detailFiche;
-            $data['idFiche'] = $this->id_fiche;
-            echo view('etat_fiche', $data);
-
-            // Frais forfait
-            $data['fraisforfait'] = $this->gsb_model->get_les_frais_forfait($this->id_fiche);
-            echo view('fraisforfait_table', $data);
-
-            // Frais hors forfait
-            $listeFraisHorsForfait = $this->gsb_model->get_les_frais_hors_forfait($this->id_fiche);
-            foreach ($listeFraisHorsForfait as &$fraisHF) {
-                $fraisHF['dateFraisFR'] = $this->gsb_lib->date_vers_francais($fraisHF['dateFrais']);
-                $fraisHF['montantFormate'] = $this->gsb_lib->format_montant($fraisHF['montant']);
-            }
-            unset($fraisHF);
-            $data['fraishorsforfait'] = $listeFraisHorsForfait;
-            echo view('fraishorsforfait_table', $data);
-
-            echo view('structures/souscontenu_pied');
-
-            // Bouton validation
-            echo view('bouton_valide');
-
-            // Pied de page
-            echo view('structures/page_pied');
+        // Par défaut, on sélectionne la première fiche de la liste
+        if (!isset($this->id_fiche)) {
+            $this->id_fiche = (string) $les_fichesfrais[0]['idFiche'];
         }
+
+        // Préparation de la liste déroulante (clé = idFiche, valeur = Nom Prénom - Mois Année)
+        $options = [];
+        $infosFicheCourante = null;
+
+        foreach ($les_fichesfrais as $une_fichefrais) {
+            $nom_mois = $this->gsb_lib->get_nom_mois($une_fichefrais['mois']);
+            $libelle = $une_fichefrais['visiteur'] . " - " . $nom_mois . " " . $une_fichefrais['annee'];
+            $options[$une_fichefrais['idFiche']] = $libelle;
+
+            // On mémorise les infos de la fiche sélectionnée pour le titre de section
+            if ((string) $une_fichefrais['idFiche'] === $this->id_fiche) {
+                $infosFicheCourante = $une_fichefrais;
+            }
+        }
+
+        $data['lst_contenu'] = $options;
+        $data['lst_select'] = $this->id_fiche;
+        $data['lst_action'] = 'remboursementfrais/selectionner'; // À vérifier selon votre fichier Routes.php
+        $data['lst_id'] = 'lstFiches';
+        $data['lst_label'] = 'Fiche validée';
+        $data['sc_titre'] = 'Fiche de frais à sélectionner :';
+
+        echo view('structures/souscontenu_entete', $data);
+        echo view('liste_deroulante', $data);
+        echo view('structures/souscontenu_pied');
+
+        // Titre de la fiche sélectionnée
+        $nom_mois_courant = $this->gsb_lib->get_nom_mois($infosFicheCourante['mois']);
+        $data['sc_titre'] = 'Fiche de frais de ' . $infosFicheCourante['visiteur'] . ' (' . $nom_mois_courant . ' ' . $infosFicheCourante['annee'] . ') :';
+
+        echo view('structures/souscontenu_entete', $data);
+
+        // Zone état
+        $detailFiche = $this->gsb_model->get_les_infos_ficheFrais($this->id_fiche);
+        $detailFiche['dateModifFr'] = $this->gsb_lib->date_vers_francais($detailFiche['dateModif']);
+        $detailFiche['montantFormate'] = $this->gsb_lib->format_montant($detailFiche['montantValide']);
+        $data['fiche'] = $detailFiche;
+        $data['idFiche'] = $this->id_fiche;
+        echo view('etat_fiche', $data);
+
+        // Frais forfait
+        $data['fraisforfait'] = $this->gsb_model->get_les_frais_forfait($this->id_fiche);
+        echo view('fraisforfait_table', $data);
+
+        // Frais hors forfait
+        $listeFraisHorsForfait = $this->gsb_model->get_les_frais_hors_forfait($this->id_fiche);
+        foreach ($listeFraisHorsForfait as &$fraisHF) {
+            $fraisHF['dateFraisFR'] = $this->gsb_lib->date_vers_francais($fraisHF['dateFrais']);
+            $fraisHF['montantFormate'] = $this->gsb_lib->format_montant($fraisHF['montant']);
+        }
+        unset($fraisHF);
+        $data['fraishorsforfait'] = $listeFraisHorsForfait;
+        echo view('fraishorsforfait_table', $data);
+
+        echo view('structures/souscontenu_pied');
+
+        // Bouton validation (on lui passe $data pour qu'il ait accès à $idFiche)
+        echo view('bouton_valide', $data);
+
+        // Pied de page
+        echo view('structures/page_pied');
     }
 }
