@@ -14,3 +14,6 @@
         <input type="submit" class="bouton" value="Rembourser" onclick="return confirm('Passer cette fiche à l\'état Remboursée ?');" />
     <?= form_close() ?>
 </div>
+<div class="piedForm">
+    <a href=""><p>Valider</p></a>
+</div>
