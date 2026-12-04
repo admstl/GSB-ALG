@@ -137,7 +137,7 @@ class RemboursementFrais extends BaseController
         echo view('structures/souscontenu_pied');
 
         // Bouton validation (on lui passe $data pour qu'il ait accès à $idFiche)
-        echo view('bouton_valide', $data);
+        echo view('bouton_valide_remboursement', $data);
 
         // Pied de page
         echo view('structures/page_pied');
