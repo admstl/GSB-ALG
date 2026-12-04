@@ -20,7 +20,7 @@ class RemboursementFrais extends BaseController
         $this->gsb_lib = new Gsb_lib();
         $this->gsb_model = new GsbModel();
 
-        $this->id_visiteur = session()->get('idutilisateur');
+        // $this->id_visiteur = session()->get('idutilisateur');
     }
 
     /** Méthode par défaut */
@@ -31,17 +31,28 @@ class RemboursementFrais extends BaseController
             return redirect()->to('/');
         }
 
-        $this->annee_mois = null;
-        $this->id_fiche = null;
+        // $this->annee_mois = null;
+        // $this->id_fiche = null;
+
+        $fiches_validees = $this->gsb_model->get_fichefrais('VA');
+
         return $this->commun();
     }
 
     /** Sélection d’un mois depuis la liste déroulante */
-    public function selectionner_mois()
+    // public function selectionner_mois()
+    // {
+    //     $this->annee_mois = $this->request->getPost('lstMois');
+    //     return $this->commun();
+    // }
+
+    /** Sélection d’une fiche frais depuis la liste déroulante */
+    public function selectionner_fichesfrais()
     {
-        $this->annee_mois = $this->request->getPost('lstMois');
+        $this->id_fiche = $this->request->getPost('lstMois');
         return $this->commun();
     }
+    
 
     /** Traitement commun pour affichage de la page */
     private function commun()
@@ -50,30 +61,25 @@ class RemboursementFrais extends BaseController
         echo view('structures/messages');
         echo view('sommaire');
 
-        $data['titre'] = "Mes fiches de frais";
+        $data['titre'] = "Suivi de fiches frais";
         echo view('structures/contenu_entete', $data);
 
         // Récupération des couples annee/mois disponibles
-        $les_anneemois = $this->gsb_model->get_les_mois_disponibles($this->id_visiteur);
-        if (count($les_anneemois) == 0) {
+        $les_fichesfrais = $this->gsb_model->get_fichesfrais($this->id_visiteur);
+        if (count($les_fichesfrais) == 0) {
             return redirect()->back()->withInput()->with('erreurs', "Aucune fiche de frais n'a été saisie pour ce visiteur");
         } else {
             if (!isset($this->annee_mois)) {
-                $this->annee_mois = $les_anneemois[0]['anneemois'];
+                $this->annee_mois = $les_fichesfrais[0]['anneemois'];
             }
 
             // Liste déroulante
             $options = [];
-            foreach ($les_anneemois as $une_anneemois) {
+            foreach ($les_fichesfrais as $une_anneemois) {
                 $libelle = $this->gsb_lib->get_nom_mois($une_anneemois['mois']) . " " . $une_anneemois['annee'];
                 $options[$une_anneemois['anneemois']] = $libelle;
             }
             $data['lst_contenu'] = $options;
-            $data['lst_select'] = $this->annee_mois;
-            $data['lst_action'] = 'etatfrais/mois';
-            $data['lst_id'] = 'lstMois';
-            $data['lst_label'] = 'Mois';
-            $data['sc_titre'] = 'Mois à sélectionner :';
             echo view('structures/souscontenu_entete', $data);
             echo view('liste_deroulante', $data);
             echo view('structures/souscontenu_pied');
@@ -112,6 +118,9 @@ class RemboursementFrais extends BaseController
             echo view('fraishorsforfait_table', $data);
 
             echo view('structures/souscontenu_pied');
+
+            // Bouton validation
+            echo view('bouton_valide');
 
             // Pied de page
             echo view('structures/page_pied');
