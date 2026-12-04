@@ -209,14 +209,16 @@ class GsbModel extends Model
         ]);
         return $resultat;
     }
-    public function get_fichesfrais($idEtat){
-
-    return $this->db->table('fichefrais')
-            ->select('fichefrais.idFiche, CONCAT(utilisateur.nom, " ", utilisateur.prenom), annee, mois, fichefrais.montantValide')
+    public function get_fichesfrais($idEtat)
+    {
+        return $this->db->table('fichefrais')
+            ->select('fichefrais.idFiche, CONCAT(utilisateur.nom, " ", utilisateur.prenom) AS visiteur, annee, mois, fichefrais.montantValide')
             ->join('utilisateur', 'fichefrais.idVisiteur = utilisateur.idutilisateur')
             ->where('fichefrais.idEtat', $idEtat)
+            ->orderBy('annee', 'DESC')
+            ->orderBy('mois', 'DESC')
+            ->orderBy('utilisateur.nom', 'ASC')
             ->get()
-            ->getRowArray();
-
+            ->getResultArray();
     }
 }

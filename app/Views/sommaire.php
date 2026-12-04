@@ -1,7 +1,12 @@
 <?php
 $session = session();
+<<<<<<< HEAD
 $idRole = $session->get('role');
 $menus = getMenus($idRole);
+=======
+$menusVisiteur = getMenusVisiteur();
+$menusComptable = getMenusComptable();
+>>>>>>> RemboursementFrais
 ?>
 
 <div id="menuGauche">
@@ -20,6 +25,7 @@ $menus = getMenus($idRole);
         </ul>
     </div>
 
+<<<<<<< HEAD
 
     <ul id="menuPrincipal" class="menuList">
         <?php foreach ($menus as $item): ?>
@@ -29,4 +35,25 @@ $menus = getMenus($idRole);
         <?php endforeach; ?>
     </ul>
 
+=======
+    <?php if ($session->get('libelleRole') === "Visiteur"): ?>
+        <ul id="menuPrincipal" class="menuList">
+            <?php foreach ($menusVisiteur as $item): ?>
+                <li>
+                    <?= anchor($item[0], $item[1], $item[2]) ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif;?>
+    <?php if ($session->get('libelleRole') === "Comptable"): ?>
+        <ul id="menuPrincipal" class="menuList">
+            <?php foreach ($menusComptable as $item): ?>
+                <li>
+                    <?= anchor($item[0], $item[1], $item[2]) ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+
+>>>>>>> RemboursementFrais
 </div>
