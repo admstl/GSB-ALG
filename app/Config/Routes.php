@@ -23,3 +23,6 @@ $routes->post('etatfrais/mois', 'EtatFrais::selectionner_mois');
 $routes->get('remboursementfrais', 'RemboursementFrais::index');
 $routes->post('remboursementfrais/selectionner', 'RemboursementFrais::selectionner_fichesfrais');
 $routes->post('remboursementfrais/rembourser', 'RemboursementFrais::rembourser');
+
+$routes->get('gestionmdp', 'GestionMdp::index');
+$routes->post('gestionmdp/modifiermdp',' GestionMdp::modifier_mdp');
