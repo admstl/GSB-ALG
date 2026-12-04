@@ -8,12 +8,14 @@ if (! function_exists('getMenus')) {
 
                 ['accueil', 'Accueil', ['title' => 'Accueil']],
                 ['gererfrais', 'Saisie fiche de frais', ['title' => 'Saisie fiche de frais']],
-                ['etatfrais', 'Mes fiches de frais', ['title' => 'Consultation de mes fiches de frais']]
+                ['etatfrais', 'Mes fiches de frais', ['title' => 'Consultation de mes fiches de frais']],
+                ['gestionmdp', 'Modifier le mot de passe', ['title' => 'Modification du mot de passe']]
             ],
             "COMP" => [
                 ['accueil', 'Accueil', ['title' => 'Accueil']],
                 ['etatfrais', 'Valider fiche de frais', ['title' => 'Validation des fiches de frais']],
-                ['remboursementfrais', 'Remboursement fiche de frais', ['title' => 'Remboursement des fiches']]
+                ['remboursementfrais', 'Remboursement fiche de frais', ['title' => 'Remboursement des fiches']],
+                ['gestionmdp', 'Modifier le mot de passe', ['title' => 'Modification du mot de passe']]
             ]
         ];
         return $menus[$idRole];
