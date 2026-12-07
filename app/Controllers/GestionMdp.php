@@ -64,6 +64,7 @@ class GestionMdp extends BaseController
             return redirect()->back()->withInput()->with('erreurs', 'Le mot de passe actuel est incorrect.');
         }
 
+    if ($mdpNouveau == $mdpConfirm){
         // Mise à jour de nouveau mot de passe
         $mdpModifOK = $this-> gsb_model->modifier_mdp($utilisateur, $mdpNouveau);
         
@@ -71,9 +72,9 @@ class GestionMdp extends BaseController
 
             return redirect()->to('/accueil')->with('infos', 'Votre mot de passe a bien été modifié');
         }
-
         return redirect()->back()->withInput()->with('erreurs', 'Erreur lors de la modification du mot de passe');
     }
+}
 
     /**
      * Déconnecte l’utilisateur
