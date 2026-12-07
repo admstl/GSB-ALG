@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Controllers;
 
 use App\Models\GsbModel;
@@ -13,20 +14,19 @@ class GestionMdp extends BaseController
 
         $this->gsb_model = new GsbModel();
     }
-    public function modifMdp()
+    public function index()
     {
-    // Vérifie si l’utilisateur est connecté
+        // Vérifie si l’utilisateur est connecté
         if (!session()->get('isLoggedIn')) {
-           return redirect()->to('/');
+            return redirect()->to('/');
         }
-            echo view('structures/page_entete');
-            echo view('structures/messages');
-            echo view('sommaire');
-            echo view('gestion_mdp');
-            echo view('structures/page_pied');
-     
+        echo view('structures/page_entete');
+        echo view('structures/messages');
+        echo view('sommaire');
+        echo view('gestion_mdp');
+        echo view('structures/page_pied');
     }
-    
+
 
     /**
      * Valide la saisie du formulaire de connexion
@@ -36,7 +36,7 @@ class GestionMdp extends BaseController
         $reglesSaisie = [
             'pwdMdpActuel' => [
                 'rules' => 'required|min_length[3]',
-                'label' => 'Mot de passe en cours'
+                'label' => 'Mot de passe actuel'
             ],
             'pwdMdpNouveau' => [
                 'rules' => 'required|min_length[3]',
@@ -64,25 +64,15 @@ class GestionMdp extends BaseController
             return redirect()->back()->withInput()->with('erreurs', 'Le mot de passe actuel est incorrect.');
         }
 
-    if ($mdpNouveau == $mdpConfirm){
+        // if ($mdpNouveau == $mdpConfirm) {
         // Mise à jour de nouveau mot de passe
-        $mdpModifOK = $this-> gsb_model->modifier_mdp($utilisateur, $mdpNouveau);
-        
+        $mdpModifOK = $this->gsb_model->modifier_mdp($mdpNouveau);
+
         if ($mdpModifOK) {
 
             return redirect()->to('/accueil')->with('infos', 'Votre mot de passe a bien été modifié');
+        } else {
+            return redirect()->back()->withInput()->with('erreurs', 'Erreur lors de la modification du mot de passe');
         }
-        return redirect()->back()->withInput()->with('erreurs', 'Erreur lors de la modification du mot de passe');
     }
-}
-
-    /**
-     * Déconnecte l’utilisateur
-     */
-    public function deconnexion()
-    {
-        session()->remove(['idutilisateur', 'nom', 'prenom', 'role', 'isLoggedIn']);
-        return redirect()->to('/')->with('infos', 'Vous avez bien été déconnecté.');
-    }
-
 }

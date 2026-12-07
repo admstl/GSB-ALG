@@ -24,5 +24,5 @@ $routes->get('remboursementfrais', 'RemboursementFrais::index');
 $routes->post('remboursementfrais/selectionner', 'RemboursementFrais::selectionner_fichesfrais');
 $routes->post('remboursementfrais/rembourser', 'RemboursementFrais::rembourser');
 
-$routes->get('gestionmdp', 'GestionMdp::modifMdp');
-$routes->post('gestionmdp/modifiermdp',' GestionMdp::modifier_mdp');
+$routes->get('gestionmdp', 'GestionMdp::index');
+$routes->post('gestionmdp/modifiermdp','GestionMdp::valider_modification_mdp');

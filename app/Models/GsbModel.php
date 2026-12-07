@@ -21,8 +21,8 @@ class GsbModel extends Model
     /** Retourne les détails d'un visiteur */
     public function get_detail_visiteur($id)
     {
-        return $this->db->table('visiteur')
-            ->where('idvisiteur', $id)
+        return $this->db->table('utilisateur')
+            ->where('idutilisateur', $id)
             ->get()
             ->getRowArray();
     }
@@ -225,13 +225,13 @@ class GsbModel extends Model
     /** Modification du mdp et mis a jour de la date */
     public function modifier_mdp(string $nouveau_mdp)
     {
-        $majOK = true;
-        $res = $this->db->table('utilisateur')->update(
+        // $majOK = true;
+        $majOK = $this->db->table('utilisateur')->update(
             ['mdp' => $nouveau_mdp],
             ['dateMdpModif' => date('Y-m-d')]);
-        if (!$res) {
-                $majOK = false;
-            }
+        // if (!$res) {
+        //         $majOK = false;
+        //     }
         return $majOK;
     } 
 }

@@ -4,7 +4,7 @@ $validation = session('validation');
 
 <div id="sousContenu">
     <?php
-    echo form_open(site_url('connexion/valider'));
+    echo form_open(site_url('gestionmdp/modifiermdp'));
     ?>
     <div class="corpsForm">
         <p>
@@ -13,7 +13,8 @@ $validation = session('validation');
                 'name' => 'pwdMdpActuel',
                 'id' => 'pwdMdpActuel',
                 'maxlength' => 45,
-                'size' => 15
+                'size' => 15,
+                'value' => old('pwdMdpActuel')
             ]) ?>
             <?php if (isset($validation) && $validation->hasError('pwdMdpActuel')): ?>
                 <span class="erreurSaisie"><?= esc($validation->getError('pwdMdpActuel')) ?></span>
