@@ -8,25 +8,44 @@ $validation = session('validation');
     ?>
     <div class="corpsForm">
         <p>
-            <?= form_label('Mot de passe actuel*', 'pwdMdp') ?>
+            <?= form_label('Mot de passe actuel*', 'pwdMdpActuel') ?>
             <?= form_password([
-                'name' => 'pwdMdp',
-                'id' => 'pwdMdp',
+                'name' => 'pwdMdpActuel',
+                'id' => 'pwdMdpActuel',
                 'maxlength' => 45,
                 'size' => 15
             ]) ?>
-            <?php if (isset($validation) && $validation->hasError('pwdMdp')): ?>
-                <span class="erreurSaisie"><?= esc($validation->getError('pwdMdp')) ?></span>
+            <?php if (isset($validation) && $validation->hasError('pwdMdpActuel')): ?>
+                <span class="erreurSaisie"><?= esc($validation->getError('pwdMdpActuel')) ?></span>
+            <?php endif; ?>
+        </p>
+
+        <p>
+            <?= form_label('Nouveau mot de passe*', 'pwdMdpNouveau') ?>
+            <?= form_password([
+                'name' => 'pwdMdpNouveau',
+                'id' => 'pwdMdpNouveau',
+                'maxlength' => 45,
+                'size' => 15
+            ]) ?>
+            <?php if (isset($validation) && $validation->hasError('pwdMdpNouveau')): ?>
+                <span class="erreurSaisie"><?= esc($validation->getError('pwdMdpNouveau')) ?></span>
             <?php endif; ?>
 
-<!-- TODO: champ nouveau mot de passe -->
         </p>
 
-        </p>
-
-<!-- TODO: champ confirmer le nouveau mot de passe -->
-        </p>
-
+        <p>
+            <?= form_label('Confirmer le nouveau mot de passe*', 'pwdMdpConfirm') ?>
+            <?= form_password([
+                'name' => 'pwdMdpConfirm',
+                'id' => 'pwdMdpConfirm',
+                'maxlength' => 45,
+                'size' => 15
+            ]) ?>
+            <?php if (isset($validation) && $validation->hasError('pwdMdpConfirm')): ?>
+                <span class="erreurSaisie"><?= esc($validation->getError('pwdMdpConfirm')) ?></span>
+            <?php endif; ?>
+        
         </p>
     </div>
 
