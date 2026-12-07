@@ -66,7 +66,7 @@ class GestionMdp extends BaseController
 
     if ($mdpNouveau == $mdpConfirm){
         // Mise à jour de nouveau mot de passe
-        $mdpModifOK = $this-> gsb_model->modifier_mdp($utilisateur, $mdpNouveau);
+        $mdpModifOK = $this-> gsb_model->modifier_mdp($mdpNouveau);
         
         if ($mdpModifOK) {
 
