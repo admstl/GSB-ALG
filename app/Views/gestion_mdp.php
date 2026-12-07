@@ -31,7 +31,6 @@ $validation = session('validation');
             <?php if (isset($validation) && $validation->hasError('pwdMdpNouveau')): ?>
                 <span class="erreurSaisie"><?= esc($validation->getError('pwdMdpNouveau')) ?></span>
             <?php endif; ?>
-
         </p>
 
         <p>
@@ -45,7 +44,6 @@ $validation = session('validation');
             <?php if (isset($validation) && $validation->hasError('pwdMdpConfirm')): ?>
                 <span class="erreurSaisie"><?= esc($validation->getError('pwdMdpConfirm')) ?></span>
             <?php endif; ?>
-        
         </p>
     </div>
 
