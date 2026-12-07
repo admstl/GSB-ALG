@@ -48,9 +48,11 @@ class Connexion extends BaseController
 
         $login = $this->request->getPost('txtLogin');
         $mdp = $this->request->getPost('pwdMdp');
-
+        
         $utilisateur = $this-> gsb_model->get_infos_utilisateur($login, $mdp);
 
+        $dateMdpModif = $utilisateur['dateMdpModif'];
+    
         if ($utilisateur) {
             session()->set([
                 'idutilisateur' => $utilisateur['idutilisateur'],
@@ -60,7 +62,14 @@ class Connexion extends BaseController
                 'libelleRole' => $utilisateur['libelle'],
                 'isLoggedIn' => true,
             ]);
-            return redirect()->to('/accueil');
+
+            
+            if ($dateMdpModif < date("Y-m-d", strtotime("-6 months"))) {
+                return redirect()->to('/gestionmdp');
+            }
+            else {
+                return redirect()->to('/accueil');
+            }   
         }
 
         return redirect()->back()->withInput()->with('erreurs', 'Login ou mot de passe incorrect');
