@@ -43,8 +43,8 @@ class GestionMdp extends BaseController
                 'label' => 'Nouveau mot de passe'
             ],
             'pwdMdpConfirm' => [
-                'rules' => 'required|min_length[3]',
-                'label' => 'Nouveau mot de passe'
+                'rules' => 'required|min_length[3]|matches[pwdMdpNouveau]',
+                'label' => 'Confirmation du nouveau mot de passe'
             ]
         ];
 
@@ -57,11 +57,19 @@ class GestionMdp extends BaseController
         $mdpNouveau = $this->request->getPost('pwdMdpNouveau');
         $mdpConfirm = $this->request->getPost('pwdMdpConfirm');
 
-        $mdpModifOK = $this-> gsb_model->modifier_mdp($mdpNouveau);
+        $mdpBDD = $this->gsb_model->get_detail_visiteur(session()->get('idutilisateur'))['mdp'];
+
+        // Verification du mot de passe actuel
+        if ($mdpActuel != $mdpBDD) {
+            return redirect()->back()->withInput()->with('erreurs', 'Le mot de passe actuel est incorrect.');
+        }
+
+        // Mise à jour de nouveau mot de passe
+        $mdpModifOK = $this-> gsb_model->modifier_mdp($utilisateur, $mdpNouveau);
         
         if ($mdpModifOK) {
 
-            return redirect()->to('/accueil');
+            return redirect()->to('/accueil')->with('infos', 'Votre mot de passe a bien été modifié');
         }
 
         return redirect()->back()->withInput()->with('erreurs', 'Erreur lors de la modification du mot de passe');
