@@ -13,7 +13,7 @@ class GestionMdp extends BaseController
 
         $this->gsb_model = new GsbModel();
     }
-    public function index()
+    public function modifMdp()
     {
     // Vérifie si l’utilisateur est connecté
         if (!session()->get('isLoggedIn')) {
@@ -27,30 +27,24 @@ class GestionMdp extends BaseController
      
     }
     
-    /**
-     * Affiche l’écran de connexion
-     */
-    public function modifMdp()
-    {
-        return view('structures/page_entete')
-            . view('structures/messages')
-            . view('connexion')
-            . view('structures/page_pied');
-    }
 
     /**
      * Valide la saisie du formulaire de connexion
      */
-    public function valider()
+    public function valider_modification_mdp()
     {
         $reglesSaisie = [
-            'txtLogin' => [
+            'pwdMdpActuel' => [
                 'rules' => 'required|min_length[3]',
-                'label' => 'Login'
+                'label' => 'Mot de passe en cours'
             ],
-            'pwdMdp' => [
+            'pwdMdpNouveau' => [
                 'rules' => 'required|min_length[3]',
-                'label' => 'Mot de passe'
+                'label' => 'Nouveau mot de passe'
+            ],
+            'pwdMdpConfirm' => [
+                'rules' => 'required|min_length[3]',
+                'label' => 'Nouveau mot de passe'
             ]
         ];
 
@@ -59,42 +53,23 @@ class GestionMdp extends BaseController
             return redirect()->back()->withInput()->with('validation', $this->validator);
         }
 
-        $login = $this->request->getPost('txtLogin');
-        $mdp = $this->request->getPost('pwdMdp');
+        $mdpActuel = $this->request->getPost('pwdMdpActuel');
+        $mdpNouveau = $this->request->getPost('pwdMdpNouveau');
+        $mdpConfirm = $this->request->getPost('pwdMdpConfirm');
 
-        $utilisateur = $this-> gsb_model->get_infos_utilisateur($login, $mdp);
+        $mdpModifOK = $this-> gsb_model->modifier_mdp($mdpNouveau);
+        
+        if ($mdpModifOK) {
 
-        if ($utilisateur) {
-            session()->set([
-                'idutilisateur' => $utilisateur['idutilisateur'],
-                'nom' => $utilisateur['nom'],
-                'prenom' => $utilisateur['prenom'],
-                'role' => $utilisateur['idrole'],
-                'libelleRole' => $utilisateur['libelle'],
-                'isLoggedIn' => true,
-            ]);
             return redirect()->to('/accueil');
         }
 
-        return redirect()->back()->withInput()->with('erreurs', 'Login ou mot de passe incorrect');
+        return redirect()->back()->withInput()->with('erreurs', 'Erreur lors de la modification du mot de passe');
     }
 
     /**
      * Déconnecte l’utilisateur
      */
-    
-     private function commun()
-    {
-       
-
-        echo view('structures/page_entete');
-        echo view('structures/messages');
-
-
-        // Pied de page
-        echo view('structures/page_pied');
-    }
-
     public function deconnexion()
     {
         session()->remove(['idutilisateur', 'nom', 'prenom', 'role', 'isLoggedIn']);

@@ -223,7 +223,7 @@ class GsbModel extends Model
     }
 
     /** Modification du mdp et mis a jour de la date */
-    public function modifier_mdp($nouveau_mdp)
+    public function modifier_mdp(string $nouveau_mdp)
     {
         $this->db->table('utilisateur')->update([
             'mdp' => $nouveau_mdp, 
