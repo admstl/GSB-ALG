@@ -27,7 +27,6 @@ class GestionMdp extends BaseController
         echo view('structures/page_pied');
     }
 
-
     /**
      * Valide la saisie du formulaire de connexion
      */
