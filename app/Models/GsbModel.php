@@ -53,7 +53,13 @@ class GsbModel extends Model
             ->getResultArray();
     }
 
-    /** Id fiche de frais pour une année et un mois */
+    /** 
+     * Id fiche de frais pour une année et un mois 
+     * @param string $idVisiteur
+     * @param int $annee
+     * @param int $mois
+     * @return array 
+     */
     public function get_id_ficheFrais(string $idVisiteur, int $annee, int $mois)
     {
         return $this->db->table('fichefrais')
@@ -64,7 +70,11 @@ class GsbModel extends Model
             ->get()
             ->getRowArray();
     }
-    /** Infos fiche de frais pour un mois */
+    /** 
+     * Infos fiche de frais pour un mois 
+     * @param int $idFiche
+     * @return array
+     */
     public function get_les_infos_ficheFrais(int $idFiche)
     {
         return $this->db->table('fichefrais')
@@ -75,7 +85,11 @@ class GsbModel extends Model
             ->getRowArray();
     }
 
-    /** Frais forfait pour un mois */
+    /** 
+     * Frais forfait pour un mois 
+     * @param int $idFiche
+     * @return array
+     */
     public function get_les_frais_forfait(int $idFiche)
     {
         return $this->db->table('lignefraisforfait')
@@ -87,7 +101,11 @@ class GsbModel extends Model
             ->getResultArray();
     }
 
-    /** Frais hors forfait pour un mois */
+    /** 
+     * Frais hors forfait pour un mois 
+     * @param int $idFiche
+     * @return array 
+     */
     public function get_les_frais_hors_forfait(int $idFiche)
     {
         return $this->db->table('lignefraishorsforfait')
@@ -96,7 +114,13 @@ class GsbModel extends Model
             ->getResultArray();
     }
 
-    /** Vérifie si premier frais du mois */
+    /**
+     * Vérifie si premier frais du mois 
+     * @param string $idVisiteur
+     * @param int $annee
+     * @param int $mois
+     * @return int 
+     */
     public function est_premier_frais_mois(string $idVisiteur, int $annee, int $mois)
     {
         $row = $this->db->table('fichefrais')
@@ -109,7 +133,11 @@ class GsbModel extends Model
         return (int) $row['nblignesfrais'] === 0;
     }
 
-    /** Dernier mois saisi */
+    /**
+     * Dernier mois saisi
+     * @param string $idVisiteur
+     * @return string dernier mois saisi
+     */
     public function dernier_mois_saisi(string $idVisiteur)
     {
         $row = $this->db->table('fichefrais')
@@ -120,7 +148,10 @@ class GsbModel extends Model
         return $row['dernierAnneeMois'];
     }
 
-    /** Tous les id de frais forfait */
+    /**
+     * Tous les id de frais forfait
+     * @return array
+     */
     public function get_les_id_frais_forfait()
     {
         return $this->db->table('fraisforfait')
@@ -130,7 +161,13 @@ class GsbModel extends Model
             ->getResultArray();
     }
 
-    /** Crée nouvelles lignes de frais */
+    /**
+     * Crée nouvelles lignes de frais
+     * @param string $idVisiteur
+     * @param int $annee
+     * @param int $mois
+     * @return bool
+     */
     public function cree_nouvelles_lignes_frais(string $idVisiteur, int $annee, int $mois)
     {
         $dernierMois = $this->dernier_mois_saisi($idVisiteur);
@@ -180,7 +217,12 @@ class GsbModel extends Model
         return $insertionsOK;
     }
 
-    /** Met à jour l'état d'une fiche */
+    /**
+     * Met à jour l'état d'une fiche
+     * @param int $idFiche
+     * @param string $etat
+     * @return void
+     */
     public function maj_etat_fiche_frais(int $idFiche, string $etat)
     {
         $this->db->table('fichefrais')->update(
@@ -189,7 +231,12 @@ class GsbModel extends Model
         );
     }
 
-    /** Met à jour les frais forfait */
+    /**
+     * Met à jour les frais forfait
+     * @param int $idFiche
+     * @param array $lesFrais
+     * @return bool
+     */
     public function maj_frais_forfait(int $idFiche, array $lesFrais)
     {
         $majOK = true;
@@ -206,13 +253,24 @@ class GsbModel extends Model
         return $majOK;
     }
 
-    /** Supprime un frais hors forfait */
+    /**
+     * Supprime un frais hors forfait
+     * @param string $idFrais
+     * @return bool|string
+     */
     public function supprimer_frais_hors_forfait(string $idFrais)
     {
         return $this->db->table('lignefraishorsforfait')->delete(['idLigneFHF' => $idFrais]);
     }
 
-    /** Crée un nouveau frais hors forfait */
+    /**
+     * Crée un nouveau frais hors forfait
+     * @param int $idFiche
+     * @param string $libelle
+     * @param DateTime $date
+     * @param float $montant
+     * @return bool|\CodeIgniter\Database\BaseResult|\CodeIgniter\Database\Query
+     */
     public function creer_nouveau_frais_hors_forfait(int $idFiche, string $libelle, DateTime $date, float $montant)
     {
         $resultat = $this->db->table('lignefraishorsforfait')->insert([
