@@ -19,10 +19,15 @@ class RemboursementFrais extends BaseController
         $this->gsb_model = new GsbModel();
     }
 
-    /** Méthode par défaut */
+    
+    /**
+     * Méthode par défaut
+     */
     public function index()
     {
-        // Vérifie si l’utilisateur est connecté
+        /**
+         * Vérifie si l’utilisateur est connecté
+         */
         if (!session()->get('isLoggedIn')) {
             return redirect()->to('/');
         }
@@ -31,7 +36,9 @@ class RemboursementFrais extends BaseController
         return $this->commun();
     }
 
-    /** Sélection d’une fiche de frais depuis la liste déroulante */
+    /**
+     * Sélection d’une fiche de frais depuis la liste déroulante
+     */
     public function selectionner_fichesfrais()
     {
         if (!session()->get('isLoggedIn')) {
@@ -42,7 +49,9 @@ class RemboursementFrais extends BaseController
         return $this->commun();
     }
 
-    /** Passe la fiche de l'état 'VA' (Validée) à 'RB' (Remboursée) */
+    /**
+     * Passe la fiche de l'état 'VA' (Validée) à 'RB' (Remboursée)
+     */
     public function rembourser()
     {
         if (!session()->get('isLoggedIn')) {
@@ -58,10 +67,14 @@ class RemboursementFrais extends BaseController
         return redirect()->to('remboursementfrais');
     }
 
-    /** Traitement commun pour affichage de la page */
+    /**
+     * Traitement commun pour affichage de la page
+     */
     private function commun()
     {
-        // Récupération des fiches validées ('VA')
+        /**
+         * Récupération des fiches validées ('VA')
+         */
         $les_fichesfrais = $this->gsb_model->get_fichesfrais('VA');
 
         if (count($les_fichesfrais) == 0) {
@@ -75,12 +88,16 @@ class RemboursementFrais extends BaseController
         $data['titre'] = "Suivi du remboursement des fiches de frais";
         echo view('structures/contenu_entete', $data);
 
-        // Par défaut, on sélectionne la première fiche de la liste
+        /**
+         * Par défaut, on sélectionne la première fiche de la liste
+         */
         if (!isset($this->id_fiche)) {
             $this->id_fiche = (string) $les_fichesfrais[0]['idFiche'];
         }
 
-        // Préparation de la liste déroulante (clé = idFiche, valeur = Nom Prénom - Mois Année)
+        /**
+         * Préparation de la liste déroulante (clé = idFiche, valeur = Nom Prénom - Mois Année)
+         */
         $options = [];
         $infosFicheCourante = null;
 
@@ -89,7 +106,9 @@ class RemboursementFrais extends BaseController
             $libelle = $une_fichefrais['visiteur'] . " - " . $nom_mois . " " . $une_fichefrais['annee'];
             $options[$une_fichefrais['idFiche']] = $libelle;
 
-            // On mémorise les infos de la fiche sélectionnée pour le titre de section
+            /**
+             * On mémorise les infos de la fiche sélectionnée pour le titre de section
+             */
             if ((string) $une_fichefrais['idFiche'] === $this->id_fiche) {
                 $infosFicheCourante = $une_fichefrais;
             }
@@ -97,7 +116,7 @@ class RemboursementFrais extends BaseController
 
         $data['lst_contenu'] = $options;
         $data['lst_select'] = $this->id_fiche;
-        $data['lst_action'] = 'remboursementfrais/selectionner'; // À vérifier selon votre fichier Routes.php
+        $data['lst_action'] = 'remboursementfrais/selectionner';
         $data['lst_id'] = 'lstFiches';
         $data['lst_label'] = 'Fiche validée';
         $data['sc_titre'] = 'Fiche de frais à sélectionner :';
@@ -106,13 +125,17 @@ class RemboursementFrais extends BaseController
         echo view('liste_deroulante', $data);
         echo view('structures/souscontenu_pied');
 
-        // Titre de la fiche sélectionnée
+        /**
+         * Titre de la fiche sélectionnée
+         */
         $nom_mois_courant = $this->gsb_lib->get_nom_mois($infosFicheCourante['mois']);
         $data['sc_titre'] = 'Fiche de frais de ' . $infosFicheCourante['visiteur'] . ' (' . $nom_mois_courant . ' ' . $infosFicheCourante['annee'] . ') :';
 
         echo view('structures/souscontenu_entete', $data);
 
-        // Zone état
+        /**
+         * Zone état
+         */
         $detailFiche = $this->gsb_model->get_les_infos_ficheFrais($this->id_fiche);
         $detailFiche['dateModifFr'] = $this->gsb_lib->date_vers_francais($detailFiche['dateModif']);
         $detailFiche['montantFormate'] = $this->gsb_lib->format_montant($detailFiche['montantValide']);
@@ -120,11 +143,15 @@ class RemboursementFrais extends BaseController
         $data['idFiche'] = $this->id_fiche;
         echo view('etat_fiche', $data);
 
-        // Frais forfait
+        /**
+         * Frais forfait
+         */
         $data['fraisforfait'] = $this->gsb_model->get_les_frais_forfait($this->id_fiche);
         echo view('fraisforfait_table', $data);
 
-        // Frais hors forfait
+        /**
+         * Frais hors forfait
+         */
         $listeFraisHorsForfait = $this->gsb_model->get_les_frais_hors_forfait($this->id_fiche);
         foreach ($listeFraisHorsForfait as &$fraisHF) {
             $fraisHF['dateFraisFR'] = $this->gsb_lib->date_vers_francais($fraisHF['dateFrais']);
@@ -136,10 +163,14 @@ class RemboursementFrais extends BaseController
 
         echo view('structures/souscontenu_pied');
 
-        // Bouton validation (on lui passe $data pour qu'il ait accès à $idFiche)
+        /**
+         * Bouton validation (on lui passe $data pour qu'il ait accès à $idFiche)
+         */
         echo view('bouton_valide_remboursement', $data);
 
-        // Pied de page
+        /**
+         * Pied de page
+         */
         echo view('structures/page_pied');
     }
 }
