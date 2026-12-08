@@ -9,3 +9,7 @@ writable/*/*
 .env
 .env.local
 .env.*.local
+
+# doc
+docs
+.phpdoc
