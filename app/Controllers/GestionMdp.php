@@ -16,7 +16,9 @@ class GestionMdp extends BaseController
     }
     public function index()
     {
-        // Vérifie si l’utilisateur est connecté
+        /**
+         * Verifie si l'utilsateur est connecté et affiches les vues nécéssaires à la page
+         */
         if (!session()->get('isLoggedIn')) {
             return redirect()->to('/');
         }
@@ -27,8 +29,9 @@ class GestionMdp extends BaseController
         echo view('structures/page_pied');
     }
 
+
     /**
-     * Valide la saisie du formulaire de connexion
+     * Valide la saisie du formulaire de connexion avec une longueur minimum de mot de passe et un matches pour valider le nouveau mot de passe.
      */
     public function valider_modification_mdp()
     {
@@ -46,7 +49,7 @@ class GestionMdp extends BaseController
                 'label' => 'Confirmation du nouveau mot de passe'
             ]
         ];
-
+        
         if (!$this->validate($reglesSaisie)) {
             // Redirection avec input et validation
             return redirect()->back()->withInput()->with('validation', $this->validator);
@@ -58,15 +61,21 @@ class GestionMdp extends BaseController
 
         $mdpBDD = $this->gsb_model->get_detail_visiteur(session()->get('idutilisateur'))['mdp'];
 
-        // Verification du mot de passe actuel
+        /**
+         * Condition de verification afin de voir si le mot de passe saisis coincide avec celui en base de donnée
+         */
         if ($mdpActuel != $mdpBDD) {
             return redirect()->back()->withInput()->with('erreurs', 'Le mot de passe actuel est incorrect.');
         }
 
-        // if ($mdpNouveau == $mdpConfirm) {
-        // Mise à jour de nouveau mot de passe
-        $mdpModifOK = $this-> gsb_model->modifier_mdp($mdpNouveau);
         
+        /**
+        * Mise à jour de nouveau mot de passe
+        */
+        $mdpModifOK = $this-> gsb_model->modifier_mdp($mdpNouveau);
+        /**
+         * Condition de la vérification du nouveau smot de passe
+         */
         if ($mdpModifOK) {
 
             return redirect()->to('/accueil')->with('infos', 'Votre mot de passe a bien été modifié');

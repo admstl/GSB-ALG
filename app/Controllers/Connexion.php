@@ -42,7 +42,9 @@ class Connexion extends BaseController
         ];
 
         if (!$this->validate($reglesSaisie)) {
-            // Redirection avec input et validation
+            /**
+             * Redirection avec input et validation
+             */
             return redirect()->back()->withInput()->with('validation', $this->validator);
         }
 
@@ -63,7 +65,9 @@ class Connexion extends BaseController
                 'isLoggedIn' => true,
             ]);
 
-            
+            /**
+             * Vérifie si le mot de passe est éxpiré (daté de plus de 6 mois)
+             */
             if ($dateMdpModif < date("Y-m-d", strtotime("-6 months"))) {
                 return redirect()->to('/gestionmdp');
             }

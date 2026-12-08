@@ -36,7 +36,9 @@ class GererFrais extends BaseController
     /** Méthode par défaut */
     public function index()
     {
-        // Vérifie si l’utilisateur est connecté
+        /**
+         * Vérifie si l’utilisateur est connecté
+         */
         if (!session()->get('isLoggedIn')) {
             return redirect()->to('/');
         }
@@ -89,7 +91,9 @@ class GererFrais extends BaseController
         ];
 
         if (!$this->validate($reglesSaisie)) {
-            // Redirection avec input et validation
+            /**
+             * Redirection avec input et validation
+             */
             return redirect()->back()->withInput()->with('validation', $this->validator);
         }
 
@@ -118,7 +122,7 @@ class GererFrais extends BaseController
         }
         return $this->commun($data);
     }
-
+    
     private function commun($data)
     {
         echo view('structures/page_entete');
@@ -131,7 +135,9 @@ class GererFrais extends BaseController
 
         echo view('structures/contenu_entete', $data);
 
-        // Frais forfaitisés
+        /**
+         * Frais forfaitisés
+         */
         $data['sc_titre'] = 'Eléments forfaitisés';
         echo view('structures/souscontenu_entete', $data);
 
@@ -139,7 +145,9 @@ class GererFrais extends BaseController
         echo view('fraisforfait_edit', $data);
         echo view('structures/souscontenu_pied');
 
-        // Frais hors forfait
+        /**
+         * Frais hors forfait
+         */
         $data['sc_titre'] = 'Eléments hors forfait';
         echo view('structures/souscontenu_entete', $data);
         $listeFraisHorsForfait = $this->gsb_model->get_les_frais_hors_forfait($this->id_fiche);
