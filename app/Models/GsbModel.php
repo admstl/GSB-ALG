@@ -8,6 +8,9 @@ use DateTime;
 
 class GsbModel extends Model
 {
+    /** Texte ajouté au début du libellé d'un frais refusé */
+    public const PREFIXE_REFUS = 'REFUSÉ : ';
+
     /** 
      * Retourne les informations d'un utilisateur avec son rôle
      * @param string $login identifiant du compte
@@ -141,7 +144,7 @@ class GsbModel extends Model
     public function dernier_mois_saisi(string $idVisiteur)
     {
         $row = $this->db->table('fichefrais')
-            ->select('max(CONCAT(annee,mois)) AS dernierAnneeMois')
+            ->select('max(annee * 100 + mois) AS dernierAnneeMois')
             ->where('idVisiteur', $idVisiteur)
             ->get()
             ->getRowArray();
@@ -185,36 +188,37 @@ class GsbModel extends Model
             }
         }
 
-        $resultat = $this->db->table('fichefrais')->insert([
-            'idVisiteur' => $idVisiteur,
-            'annee' => $annee,
-            'mois' => $mois,
-            'nbJustificatifs' => 0,
-            'montantValide' => 0,
-            'dateModif' => date('Y-m-d'),
-            'idEtat' => 'CR'
-        ]);
+        return $this->creer_fiche($idVisiteur, $annee, $mois);
+    }
 
-        $insertionsOK = true;
-        if ($resultat) {
-            // On récupère l'id de la fiche qui vient d'être créée
-            $nouvelleFiche = $this->get_id_ficheFrais($idVisiteur, $annee, $mois);
-            $idNouvelleFiche = $nouvelleFiche['idFiche'];
-            foreach ($this->get_les_id_frais_forfait() as $unIdFraisForfait) {
-                $res = $this->db->table('lignefraisforfait')->insert([
-                    'idFiche' => $idNouvelleFiche,
-                    'idFraisForfait' => $unIdFraisForfait['idfraisforfait'],
-                    'quantite' => 0
-                ]);
-                if (!$res) {
-                    $insertionsOK = false;
-                    break;
-                }
-            }
-        } else {
+    /** Crée une fiche "CR" avec ses frais forfaitisés à 0 */
+    private function creer_fiche(string $idVisiteur, int $annee, int $mois): bool
+    {
+        $resultat = $this->db->table('fichefrais')->insert([
+            'idVisiteur'      => $idVisiteur,
+            'annee'           => $annee,
+            'mois'            => $mois,
+            'nbJustificatifs' => 0,
+            'montantValide'   => 0,
+            'dateModif'       => date('Y-m-d'),
+            'idEtat'          => 'CR'
+        ]);
+        if (!$resultat) {
             return false;
         }
-        return $insertionsOK;
+
+        $idFiche = $this->db->insertID();
+        foreach ($this->get_les_id_frais_forfait() as $frais) {
+            $ok = $this->db->table('lignefraisforfait')->insert([
+                'idFiche'        => $idFiche,
+                'idFraisForfait' => $frais['idfraisforfait'],
+                'quantite'       => 0
+            ]);
+            if (!$ok) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -284,7 +288,7 @@ class GsbModel extends Model
     public function get_fichesfrais(string $idEtat)
     {
         return $this->db->table('fichefrais')
-            ->select('fichefrais.idFiche, CONCAT(utilisateur.nom, " ", utilisateur.prenom) AS visiteur, annee, mois, fichefrais.montantValide')
+            ->select('fichefrais.idFiche, fichefrais.idVisiteur, CONCAT(utilisateur.nom, " ", utilisateur.prenom) AS visiteur, annee, mois, fichefrais.montantValide')
             ->join('utilisateur', 'fichefrais.idVisiteur = utilisateur.idutilisateur')
             ->where('fichefrais.idEtat', $idEtat)
             ->orderBy('annee', 'DESC')
@@ -305,6 +309,124 @@ class GsbModel extends Model
         //         $majOK = false;
         //     }
         return $majOK;
-    } 
+    }
+
+    /** Retourne une fiche à partir de son identifiant */
+    public function get_fiche(int $idFiche): ?array
+    {
+        return $this->db->table('fichefrais')
+            ->select('idFiche, idVisiteur, annee, mois, idEtat')
+            ->where('idFiche', $idFiche)
+            ->get()
+            ->getRowArray();
+    }
+
+    /** Retourne une ligne hors forfait non refusée appartenant à la fiche */
+    private function get_ligne_a_traiter(int $idLigne, int $idFiche): ?array
+    {
+        $ligne = $this->db->table('lignefraishorsforfait')
+            ->where('idLigneFHF', $idLigne)
+            ->where('idFiche', $idFiche)
+            ->get()
+            ->getRowArray();
+
+        if ($ligne === null || str_starts_with((string) $ligne['libelle'], self::PREFIXE_REFUS)) {
+            return null;
+        }
+        return $ligne;
+    }
+
+    /** Préfixe le libellé, coupé à 30 caractères */
+    public function refuser_frais_hors_forfait(int $idLigne, int $idFiche): bool
+    {
+        $ligne = $this->get_ligne_a_traiter($idLigne, $idFiche);
+        if ($ligne === null) {
+            return false;
+        }
+
+        $libelle = mb_substr(self::PREFIXE_REFUS . $ligne['libelle'], 0, 30);
+
+        return $this->db->table('lignefraishorsforfait')
+            ->update(['libelle' => $libelle], ['idLigneFHF' => $idLigne]);
+    }
+
+    /** Déplace une ligne vers le premier mois suivant encore ouvert */
+    public function reporter_frais_hors_forfait(int $idLigne, int $idFiche): bool
+    {
+        $fiche = $this->get_fiche($idFiche);
+        if ($fiche === null || $this->get_ligne_a_traiter($idLigne, $idFiche) === null) {
+            return false;
+        }
+
+        $annee = (int) $fiche['annee'];
+        $mois  = (int) $fiche['mois'];
+        do {
+            $mois++;
+            if ($mois > 12) {
+                $mois = 1;
+                $annee++;
+            }
+            $cible = $this->get_id_ficheFrais($fiche['idVisiteur'], $annee, $mois);
+        } while ($cible !== null && $cible['idEtat'] !== 'CR');
+
+        $this->db->transStart();
+        if ($cible === null) {
+            $this->creer_fiche($fiche['idVisiteur'], $annee, $mois);
+            $cible = $this->get_id_ficheFrais($fiche['idVisiteur'], $annee, $mois);
+        }
+        $this->db->table('lignefraishorsforfait')
+            ->update(['idFiche' => $cible['idFiche']], ['idLigneFHF' => $idLigne]);
+        $this->db->transComplete();
+
+        return $this->db->transStatus();
+    }
+
+    /** Frais hors forfait d'une fiche qui ne sont pas refusés */
+    private function get_frais_hors_forfait_retenus(int $idFiche): array
+    {
+        return array_filter(
+            $this->get_les_frais_hors_forfait($idFiche),
+            fn (array $ligne): bool => !str_starts_with((string) $ligne['libelle'], self::PREFIXE_REFUS)
+        );
+    }
+
+    /** Total des frais forfaitisés d'une fiche (quantité x tarif) */
+    public function calculer_total_forfait(int $idFiche): float
+    {
+        $forfait = $this->db->table('lignefraisforfait')
+            ->select('SUM(lignefraisforfait.quantite * fraisforfait.montant) AS total')
+            ->join('fraisforfait', 'fraisforfait.idfraisforfait = lignefraisforfait.idFraisForfait')
+            ->where('lignefraisforfait.idFiche', $idFiche)
+            ->get()
+            ->getRowArray();
+
+        return (float) $forfait['total'];
+    }
+
+    /** Total des frais hors forfait non refusés d'une fiche */
+    public function calculer_total_hors_forfait(int $idFiche): float
+    {
+        return array_sum(array_column($this->get_frais_hors_forfait_retenus($idFiche), 'montant'));
+    }
+
+    /** Total à rembourser : forfaits et frais hors forfait non refusés */
+    public function calculer_montant_valide(int $idFiche): float
+    {
+        return $this->calculer_total_forfait($idFiche) + $this->calculer_total_hors_forfait($idFiche);
+    }
+
+    /** Fait passer une fiche de "CL" à "VA" ; un justificatif par frais hors forfait retenu */
+    public function valider_fiche_frais(int $idFiche): bool
+    {
+        $this->db->table('fichefrais')->update(
+            [
+                'idEtat'          => 'VA',
+                'nbJustificatifs' => count($this->get_frais_hors_forfait_retenus($idFiche)),
+                'montantValide'   => $this->calculer_montant_valide($idFiche),
+                'dateModif'       => date('Y-m-d')
+            ],
+            ['idFiche' => $idFiche, 'idEtat' => 'CL']
+        );
+        return $this->db->affectedRows() === 1;
+    }
 }
-    
