@@ -25,6 +25,8 @@ class GestionMdp extends BaseController
         echo view('structures/page_entete');
         echo view('structures/messages');
         echo view('sommaire');
+        $data['sc_titre'] = 'Mot de passe à modifier :';
+        echo view('structures/souscontenu_entete', $data);
         echo view('gestion_mdp');
         echo view('structures/page_pied');
     }
