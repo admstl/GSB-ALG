@@ -16,9 +16,7 @@ class GestionMdp extends BaseController
     }
     public function index()
     {
-        /**
-         * Verifie si l'utilsateur est connecté et affiches les vues nécéssaires à la page
-         */
+        //Verifie si l'utilsateur est connecté et affiches les vues nécéssaires à la page
         if (!session()->get('isLoggedIn')) {
             return redirect()->to('/');
         }
@@ -53,7 +51,8 @@ class GestionMdp extends BaseController
         ];
         
         if (!$this->validate($reglesSaisie)) {
-            // Redirection avec input et validation
+        //Redirection avec input et validation
+
             return redirect()->back()->withInput()->with('validation', $this->validator);
         }
 
@@ -63,21 +62,15 @@ class GestionMdp extends BaseController
 
         $mdpBDD = $this->gsb_model->get_detail_visiteur(session()->get('idutilisateur'))['mdp'];
 
-        /**
-         * Condition de verification afin de voir si le mot de passe saisis coincide avec celui en base de donnée
-         */
+        // Condition de verification afin de voir si le mot de passe saisis coincide avec celui en base de donnée
         if ($mdpActuel != $mdpBDD) {
             return redirect()->back()->withInput()->with('erreurs', 'Le mot de passe actuel est incorrect.');
         }
 
         
-        /**
-        * Mise à jour de nouveau mot de passe
-        */
+        // Mise à jour de nouveau mot de passe
         $mdpModifOK = $this-> gsb_model->modifier_mdp($mdpNouveau);
-        /**
-         * Condition de la vérification du nouveau smot de passe
-         */
+        //Condition de la vérification du nouveau smot de passe
         if ($mdpModifOK) {
 
             return redirect()->to('/accueil')->with('infos', 'Votre mot de passe a bien été modifié');

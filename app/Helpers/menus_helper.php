@@ -13,7 +13,7 @@ if (! function_exists('getMenus')) {
             ],
             "COMP" => [
                 ['accueil', 'Accueil', ['title' => 'Accueil']],
-                ['etatfrais', 'Valider fiche de frais', ['title' => 'Validation des fiches de frais']],
+                ['validationfrais', 'Valider fiche de frais', ['title' => 'Validation des fiches de frais']],
                 ['remboursementfrais', 'Remboursement fiche de frais', ['title' => 'Remboursement des fiches']],
                 ['gestionmdp', 'Modifier le mot de passe', ['title' => 'Modification du mot de passe']]
             ]
