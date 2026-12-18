@@ -52,7 +52,7 @@ class Connexion extends BaseController
         $utilisateur = $this-> gsb_model->get_infos_utilisateur($login, $mdp);
 
         $dateMdpModif = $utilisateur['dateMdpModif'];
-    
+        
         if ($utilisateur) {
             session()->set([
                 'idutilisateur' => $utilisateur['idutilisateur'],

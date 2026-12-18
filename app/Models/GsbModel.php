@@ -299,15 +299,14 @@ class GsbModel extends Model
     }
 
     /** Modification du mdp et mis a jour de la date */
-    public function modifier_mdp(string $nouveau_mdp)
+    public function modifier_mdp(string $nouveau_mdp, string $idutilisateur)
     {
         // $majOK = true;
         $majOK = $this->db->table('utilisateur')->update(
-            ['mdp' => $nouveau_mdp],
-            ['dateMdpModif' => date('Y-m-d')]);
-        // if (!$res) {
-        //         $majOK = false;
-        //     }
+            ['mdp' => $nouveau_mdp,
+            'dateMdpModif' => date('Y-m-d')],
+            ['idutilisateur' => $idutilisateur]
+        );
         return $majOK;
     }
 

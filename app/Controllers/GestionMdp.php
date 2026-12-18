@@ -6,12 +6,13 @@ use App\Models\GsbModel;
 
 class GestionMdp extends BaseController
 {
+    private ?string $id_visiteur;
     protected GsbModel $gsb_model;
 
     public function __construct()
     {
         helper(['url', 'form']); // helpers URL et form
-
+        $this->id_visiteur = session()->get('idutilisateur');
         $this->gsb_model = new GsbModel();
     }
     public function index()
@@ -69,7 +70,7 @@ class GestionMdp extends BaseController
 
         
         // Mise à jour de nouveau mot de passe
-        $mdpModifOK = $this-> gsb_model->modifier_mdp($mdpNouveau);
+        $mdpModifOK = $this-> gsb_model->modifier_mdp($mdpNouveau, $this->id_visiteur);
         //Condition de la vérification du nouveau smot de passe
         if ($mdpModifOK) {
 
