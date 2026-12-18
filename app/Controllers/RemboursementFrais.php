@@ -139,6 +139,7 @@ class RemboursementFrais extends BaseController
         $detailFiche = $this->gsb_model->get_les_infos_ficheFrais($this->id_fiche);
         $detailFiche['dateModifFr'] = $this->gsb_lib->date_vers_francais($detailFiche['dateModif']);
         $detailFiche['montantFormate'] = $this->gsb_lib->format_montant($detailFiche['montantValide']);
+        $data['titreValide'] = 'Montant validé';
         $data['fiche'] = $detailFiche;
         $data['idFiche'] = $this->id_fiche;
         echo view('etat_fiche', $data);

@@ -3,7 +3,7 @@
         <?= esc($fiche['libelle']) ?> depuis le <?= esc($fiche['dateModifFr']) ?>
     </div>
     <div id="montantValide">
-        Montant validé
+        <?=  esc($titreValide) ?>
         <div><?= esc($fiche['montantFormate']) ?> &#8364;</div>
     </div>
 </div>
