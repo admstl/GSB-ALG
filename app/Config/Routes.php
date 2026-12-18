@@ -24,5 +24,12 @@ $routes->get('remboursementfrais', 'RemboursementFrais::index');
 $routes->post('remboursementfrais/selectionner', 'RemboursementFrais::selectionner_fichesfrais');
 $routes->post('remboursementfrais/rembourser', 'RemboursementFrais::rembourser');
 
+$routes->get('validationfrais', 'ValidationFrais::index');
+$routes->post('validationfrais/selectionner', 'ValidationFrais::selectionner');
+$routes->post('validationfrais/maj_fraisforfait', 'ValidationFrais::maj_fraisforfait');
+$routes->post('validationfrais/refuser', 'ValidationFrais::refuser');
+$routes->post('validationfrais/reporter', 'ValidationFrais::reporter');
+$routes->post('validationfrais/valider', 'ValidationFrais::valider');
+
 $routes->get('gestionmdp', 'GestionMdp::index');
 $routes->post('gestionmdp/modifiermdp','GestionMdp::valider_modification_mdp');
