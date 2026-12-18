@@ -51,8 +51,6 @@ class Connexion extends BaseController
         
         $utilisateur = $this-> gsb_model->get_infos_utilisateur($login, $mdp);
 
-        $dateMdpModif = $utilisateur['dateMdpModif'];
-        
         if ($utilisateur) {
             session()->set([
                 'idutilisateur' => $utilisateur['idutilisateur'],
@@ -62,6 +60,8 @@ class Connexion extends BaseController
                 'libelleRole' => $utilisateur['libelle'],
                 'isLoggedIn' => true,
             ]);
+
+            $dateMdpModif = $utilisateur['dateMdpModif'];
 
             // Vérifie si le mot de passe est éxpiré (daté de plus de 6 mois)
             if ($dateMdpModif < date("Y-m-d", strtotime("-6 months"))) {
