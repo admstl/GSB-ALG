@@ -20,7 +20,7 @@ class Accueil extends BaseController
 
         $data['titre'] = "Bienvenue sur l'intranet GSB";
 
-        $flux = simplexml_load_file('https://www.lemonde.fr/international/rss_full.xml');
+        $flux = simplexml_load_file('https://www.santemagazine.fr/feeds/rss/sante');
 
         $rss = $flux->channel->item;
 
@@ -28,7 +28,7 @@ class Accueil extends BaseController
         $i = 0;
         foreach ($rss as $valeur) {
 
-            $image = $valeur->children('media', true)->content->attributes()['url'];
+            $image = isset($valeur->enclosure['url']) ? (string) $valeur->enclosure['url'] : '';
             $titre = $valeur->title;
             $description = $valeur->description;
             $date = date("d/m/Y",strtotime($valeur->pubDate));
